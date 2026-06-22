@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Validator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .form-box { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; margin-bottom: 0.4rem; font-weight: 500; font-size: 0.9rem; }
+    input { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
+    input:focus { outline: none; border-color: #007bff; }
+    .feedback { font-size: 0.8rem; margin-top: 0.25rem; display: block; font-weight: 500; }
+    .valid-msg { color: #2e7d32; }
+    .invalid-msg { color: #d32f2f; }
+    .valid-border { border-color: #2e7d32 !important; background-color: #f1f8e9; }
+    .invalid-border { border-color: #d32f2f !important; background-color: #ffebee; }
+  </style>
+</head>
+<body>
+
+  <div class="form-box">
+    <h2 style="margin-top: 0; margin-bottom: 1.5rem; text-align: center;">Create Account</h2>
+    <form id="regForm">
+      
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Alphanumeric, 5-15 chars">
+        <span id="username-feedback" class="feedback"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Min 8 chars, 1 Upper, 1 Digit, 1 Special">
+        <span id="password-feedback" class="feedback"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Nigerian Phone Number</label>
+        <input type="text" id="phone" placeholder="+2348012345678">
+        <span id="phone-feedback" class="feedback"></span>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    // --- REGEX CONFIGURATION DICTIONARY ---
+    const regexRules = {
+      // Alphanumeric validation limits checked strictly between 5 and 15 string character units
+      username: /^[a-zA-Z0-9]{5,15}$/,
+      
+      // Lookarounds ensure minimum: 1 Upper case, 1 Digit, 1 Special character, total length >= 8
+      password: /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/,
+      
+      // Expects absolute structural matching prefix: '+234' followed specifically by 10 trailing digits
+      phone: /^\+234\d{10}$/
+    };
+
+    // Global DOM Event listener targets 
+    setupValidator('username', regexRules.username, "Must be alphanumeric (5-15 characters).");
+    setupValidator('password', regexRules.password, "Requires ≥8 characters, 1 uppercase, 1 digit, and 1 special symbol.");
+    setupValidator('phone', regexRules.phone, "Must start with +234 followed by exactly 10 digits.");
+
+    function setupValidator(fieldId, regex, standardHint) {
+      const inputEl = document.getElementById(fieldId);
+      const feedbackEl = document.getElementById(`${fieldId}-feedback`);
+
+      // Using the 'input' event captures real-time keystrokes, cuts, and pasting actions
+      inputEl.addEventListener('input', () => {
+        const val = inputEl.value;
+
+        // If the element field input contains no text, clean styles and exit
+        if (val === "") {
+          feedbackEl.innerText = "";
+          inputEl.className = "";
+          return;
+        }
+
+        // Run validation check
+        const isValid = regex.test(val);
+
+        if (isValid) {
+          feedbackEl.innerText = "✓ Valid format";
+          feedbackEl.className = "feedback valid-msg";
+          inputEl.className = "valid-border";
+        } else {
+          feedbackEl.innerText = `✗ ${standardHint}`;
+          feedbackEl.className = "feedback invalid-msg";
+          inputEl.className = "invalid-border";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

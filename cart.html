@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Shopping Cart</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; background: #f4f4f6; color: #333; }
+    .container { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; max-width: 1000px; margin: 0 auto; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+    .product-card { background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; }
+    .product-card h3 { margin: 0.5rem 0; font-size: 1.1rem; }
+    .price { color: #2e7d32; font-weight: bold; margin-bottom: 1rem; }
+    button { background: #007bff; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; font-weight: 500; }
+    button:hover { background: #0056b3; }
+    .cart-section { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); height: fit-content; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eee; }
+    .remove-btn { background: #dc3545; padding: 0.25rem 0.5rem; font-size: 0.85rem; }
+    .remove-btn:hover { background: #bd2130; }
+    .total-section { margin-top: 1.5rem; font-size: 1.25rem; font-weight: bold; display: flex; justify-content: space-between; border-top: 2px solid #333; padding-top: 1rem; }
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align: center;">Gadget Store</h1>
+  
+  <div class="container">
+    <div class="products-grid" id="products-catalog"></div>
+
+    <div class="cart-section">
+      <h2>Your Cart</h2>
+      <div id="cart-items-container">
+        <p style="color: #666; font-style: italic;">Your cart is empty.</p>
+      </div>
+      <div class="total-section">
+        <span>Total:</span>
+        <span id="cart-total">₦0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Product data state array
+    const products = [
+      { id: 1, name: "Wireless Mouse", price: 12500 },
+      { id: 2, name: "Mechanical Keyboard", price: 45000 },
+      { id: 3, name: "HD Webcam", price: 28000 },
+      { id: 4, name: "Bluetooth Earbuds", price: 18500 },
+      { id: 5, name: "Portable Power Bank", price: 15000 }
+    ];
+
+    let cart = [];
+
+    // Render Products
+    const catalogEl = document.getElementById('products-catalog');
+    products.forEach(product => {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.innerHTML = `
+        <h3>${product.name}</h3>
+        <p class="price">₦${product.price.toLocaleString()}</p>
+        <button onclick="addToCart(${product.id})">Add to Cart</button>
+      `;
+      catalogEl.appendChild(card);
+    });
+
+    // Add to Cart Functionality
+    function addToCart(productId) {
+      const item = products.find(p => p.id === productId);
+      // To keep it simple, we generate a unique timestamp ID for individual instances in the cart
+      cart.push({ ...item, cartId: Date.now() + Math.random() });
+      updateCartUI();
+    }
+
+    // Remove from Cart Functionality
+    function removeFromCart(cartId) {
+      cart = cart.filter(item => item.cartId !== cartId);
+      updateCartUI();
+    }
+
+    // Update UI Elements
+    function updateCartUI() {
+      const container = document.getElementById('cart-items-container');
+      const totalEl = document.getElementById('cart-total');
+      
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="color: #666; font-style: italic;">Your cart is empty.</p>';
+        totalEl.innerText = '₦0.00';
+        return;
+      }
+
+      container.innerHTML = '';
+      let runningTotal = 0;
+
+      cart.forEach(item => {
+        runningTotal += item.price;
+        const itemEl = document.createElement('div');
+        itemEl.className = 'cart-item';
+        itemEl.innerHTML = `
+          <div>
+            <div><strong>${item.name}</strong></div>
+            <div style="font-size: 0.9rem; color:#666;">₦${item.price.toLocaleString()}</div>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart(${item.cartId})">Remove</button>
+        `;
+        container.appendChild(itemEl);
+      });
+
+      totalEl.innerText = `₦${runningTotal.toLocaleString()}`;
+    }
+  </script>
+</body>
+</html>

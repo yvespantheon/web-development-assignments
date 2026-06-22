@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Results Table</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; background: #fafafa; }
+    .table-container { max-width: 600px; margin: 1.5rem auto; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-radius: 8px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid #ddd; }
+    th { background-color: #f4f6f9; font-weight: 600; color: #333; }
+    .class-header { background-color: #e0e4ec; font-weight: bold; font-size: 1.1rem; color: #1a252f; }
+    .pass { color: #2e7d32; font-weight: 600; background: #e8f5e9; padding: 0.25rem 0.5rem; border-radius: 4px; }
+    .fail { color: #c62828; font-weight: 600; background: #ffebee; padding: 0.25rem 0.5rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <h2 style="text-align: center;">School Performance Sheet</h2>
+  
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Average Score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        </tbody>
+    </table>
+  </div>
+
+  <script>
+    // The exact JSON string from your assignment prompt
+    let schoolData = '{" classA ":[\
+    {" name ":" Amara ", " CSC101 ":72 , " CSC102 ":55 , " CSC103 ":68} ,\
+    {" name ":" Chidi ", " CSC101 ":40 , " CSC102 ":48 , " CSC103 ":35} ,\
+    {" name ":" Ngozi ", " CSC101 ":85 , " CSC102 ":90 , " CSC103 ":78} ,\
+    {" name ":" Emeka ", " CSC101 ":60 , " CSC102 ":52 , " CSC103 ":44}] ,\
+    " classB ":[\
+    {" name ":" Fatima ", " CSC101 ":91 , " CSC102 ":88 , " CSC103 ":95} ,\
+    {" name ":" Tunde ", " CSC101 ":30 , " CSC102 ":45 , " CSC103 ":50} ,\
+    {" name ":" Blessing " ," CSC101 ":77 , " CSC102 ":63 , " CSC103 ":70} ,\
+    {" name ":" Seun ", " CSC101 ":55 , " CSC102 ":49 , " CSC103 ":58}]} ';
+
+    function generateResultsTable() {
+      // 1. Parse the JSON string into a usable JavaScript object
+      const data = JSON.parse(schoolData);
+      const tableBody = document.getElementById('table-body');
+      let htmlRows = "";
+
+      // Notice the exact keys have spaces (" classA " and " classB ") matching your string
+      const classes = {
+        "Class A": data[" classA "],
+        "Class B": data[" classB "]
+      };
+
+      // 2. Loop through each class group
+      for (let className in classes) {
+        // Add a section break row for Class A / Class B
+        htmlRows += `<tr><td colspan="3" class="class-header">${className}</td></tr>`;
+
+        // 3. Loop through the students in that specific class
+        classes[className].forEach(student => {
+          // Grab the scores specifically for the three required courses
+          const csc101 = student[" CSC101 "];
+          const csc102 = student[" CSC102 "];
+          const csc103 = student[" CSC103 "];
+
+          // Compute the average score
+          const total = csc101 + csc102 + csc103;
+          const average = (total / 3).toFixed(1);
+
+          // Determine pass/fail status (Pass mark: 50)
+          const pass = average >= 50;
+          const statusClass = pass ? 'pass' : 'fail';
+          const statusText = pass ? 'Pass' : 'Fail';
+
+          // Build the individual student row
+          htmlRows += `
+            <tr>
+              <td>${student[" name "].trim()}</td>
+              <td>${average}</td>
+              <td><span class="${statusClass}">${statusText}</span></td>
+            </tr>
+          `;
+        });
+      }
+
+      // 4. Inject all the rows directly into the HTML table body
+      tableBody.innerHTML = htmlRows;
+    }
+
+    // Run the function when the script loads
+    generateResultsTable();
+  </script>
+</body>
+</html>
